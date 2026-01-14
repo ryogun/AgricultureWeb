@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrios - Agriculture & Organic Food</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Cover+By+Your+Grace&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <style>
+        :root {
+            --primary: #4BAF47;
+            --primary-dark: #3e913a;
+            --secondary: #F7C35F;
+            --dark: #1F1E17;
+            --light: #F9F8F4;
+            --white: #ffffff;
+            --gray: #878680;
+            --border: #e4e2d9;
+            --font-main: 'Outfit', sans-serif;
+            --font-accent: 'Covered By Your Grace', cursive;
+            --shadow: none; /* Shadow dihapus */
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        /* Reset & Base */
+        * { margin: 0; padding: 0; box-sizing: border-box; box-shadow: none !important; }
+        html { scroll-behavior: smooth; height: 100%; }
+        body {
+            font-family: var(--font-main);
+            background-color: var(--white);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            width: 100%;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #root { width: 100%; }
+
+        /* Container System */
+        .container { 
+            width: 100%;
+            max-width: 1280px; 
+            margin: 0 auto; 
+            padding: 0 20px; 
+            position: relative;
+        }
+
+        /* Section Spacing */
+        .section-padding { padding: 100px 0; }
+
+        /* Flex & Grid Utils */
+        .flex { display: flex; align-items: center; }
+        .flex-center { display: flex; align-items: center; justify-content: center; }
+        .flex-between { display: flex; align-items: center; justify-content: space-between; }
+        .flex-column { display: flex; flex-direction: column; }
+        .grid { display: grid; gap: 30px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+        /* Typography */
+        h1, h2, h3, h4 { font-weight: 800; line-height: 1.1; color: var(--dark); }
+        .handwriting { 
+            font-family: var(--font-accent); 
+            color: var(--secondary); 
+            font-size: clamp(1.8rem, 4vw, 2.8rem); 
+            margin-bottom: 15px; 
+            display: block; 
+        }
+        .text-white { color: white !important; }
+        .section-title { font-size: clamp(2.2rem, 5vw, 3.5rem); margin-bottom: 20px; }
+
+        /* Navbar */
+        nav {
+            position: absolute; top: 0; left: 0; width: 100%; z-index: 1000;
+            padding: 25px 0; transition: var(--transition);
+        }
+        nav.scrolled {
+            position: fixed;
+            background: var(--dark);
+            padding: 15px 0;
+            box-shadow: none !important;
+        }
+        .nav-links { display: flex; list-style: none; gap: 35px; }
+        .nav-links a { 
+            text-decoration: none; font-weight: 700; color: white; 
+            transition: var(--transition); font-size: 1rem;
+            text-transform: capitalize;
+        }
+        .nav-links a:hover { color: var(--primary); }
+
+        /* Mobile Menu Overlay - HIDDEN BY DEFAULT */
+        .mobile-menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+        .mobile-menu-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .mobile-menu-links {
+            list-style: none;
+            text-align: center;
+        }
+        .mobile-menu-links li {
+            margin: 20px 0;
+        }
+        .mobile-menu-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 2rem;
+            font-weight: 800;
+            transition: var(--transition);
+        }
+        .mobile-menu-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--white);
+            padding: 16px 36px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: none !important;
+        }
+        .btn:hover { background: var(--dark); transform: translateY(-5px); box-shadow: none !important; }
+
+        /* Form Controls */
+        .form-control {
+            width: 100%; background: #333333; border: none; border-radius: 12px;
+            padding: 18px 25px; color: white; font-family: var(--font-main);
+            font-size: 1rem; outline: none; transition: var(--transition);
+            box-shadow: none !important;
+        }
+        .form-control::placeholder { color: rgba(255,255,255,0.4); }
+
+        /* Hero */
+        .hero {
+            position: relative; min-height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover; background-position: center;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center; color: white;
+        }
+        .hero h1 { font-size: clamp(2.5rem, 8vw, 5.5rem); margin-bottom: 30px; color: white; }
+
+        .badge-yellow {
+            background: var(--secondary); color: var(--dark);
+            padding: 6px 18px; border-radius: 20px;
+            font-size: 0.75rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 1px;
+            margin-right: 20px;
+        }
+
+        @media (max-width: 991px) {
+            .nav-links { display: none; }
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
